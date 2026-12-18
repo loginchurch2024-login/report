@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
+<meta name="theme-color" content="#2a2926">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>로그인 교회 연간 보고서</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,7 +90,40 @@ button{font:inherit;cursor:pointer}
  body>#pa{display:block!important}
  .page{box-shadow:none}
 }
+
+/* ---------- 교적 앱과 맞춘 컬러 테마 ---------- */
+:root{--pt:#2a2926;--ac:#ce8e43;--bg:#f6f3ed;--bd:#e8e8e7;--gr:#57795f;--rd:#a65037}
+body{background:var(--bg);color:#211f1a}
+.top{background:#2a2926;color:#fff;padding:16px 22px;display:flex;align-items:baseline;gap:10px;border-bottom:3px solid var(--ac)}
+.top b{font-size:19px;font-weight:700}.top span{font-size:13px;color:#b9b5ab}
+.live .tip{color:#57534b}
+.live .sheet{border-radius:20px;border:1px solid var(--bd);box-shadow:none}
+.sheet input,.sheet select,.sheet textarea{background:#f8f3e9}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{background:#f3e7d1;box-shadow:inset 0 0 0 2px var(--ac)}
+.sheet canvas{border:1px dashed #b9a98c}
+.sheet .np{color:var(--rd)}
+.big{background:#2a2926;border-radius:14px}
+.big:hover:not(:disabled){background:#41372a}
+.done{border-radius:20px;border:1px solid var(--bd);box-shadow:none}
+.done a,.done button{background:#2a2926;border-radius:12px}
+.done a:hover{background:#41372a}
+.adm h2{color:#211f1a}
+.bar select,.bar input{border:1px solid #d6d6d5;border-radius:12px}
+.btn{border:1px solid #d6d6d5;background:#fff;color:#211f1a;border-radius:12px}
+.btn:hover:not(:disabled){border-color:var(--ac)}
+.btn.p{background:#2a2926;border-color:#2a2926;color:#fff}
+.btn.p:hover:not(:disabled){background:#41372a}
+.btn.d{border-color:#e3c5bb;color:var(--rd)}
+.tb-w{background:#fff;border:1px solid var(--bd);border-radius:20px}
+.tb th{background:#f6f3ed;color:#57534b}
+.tb th,.tb td{border-bottom:1px solid #eeeceb}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#e5eee7;color:var(--gr);font-size:13px;font-weight:500}
+.lg{border-radius:20px;border:1px solid var(--bd);box-shadow:none}
+.lg input{border:1px solid #d6d6d5;border-radius:12px}
+.mo{background:#211f1ae6}
+.msg{background:#2a2926;border-radius:12px}
 </style></head><body>
+<header class="top"><b>로그인처치</b><span>연간 보고서</span></header>
 <div id="app"></div><div class="msg" id="msg"></div><div id="pa"></div>
 <script>
 /* ★ 구글 Apps Script 웹 앱 URL을 여기에 붙여넣으세요 */
@@ -192,7 +226,7 @@ function list(){
   const fy=$('#fy').value,ft=$('#ft').value,fq=$('#fq').value.trim();
   const rs=ROWS.filter(r=>(!fy||r.y===fy)&&(!ft||r.type===ft)&&(!fq||(r.name||'').includes(fq)));
   $('#cnt').textContent=rs.length+'건';
-  $('#tb').innerHTML=rs.length?rs.map(r=>`<tr data-id="${x(r.id)}"><td><input type="checkbox" class="ck" value="${x(r.id)}"></td><td>${x(r.y)}</td><td>${r.type}</td><td>${x(r.name)}</td><td>${x(r.ts)}</td>
+  $('#tb').innerHTML=rs.length?rs.map(r=>`<tr data-id="${x(r.id)}"><td><input type="checkbox" class="ck" value="${x(r.id)}"></td><td>${x(r.y)}</td><td><span class="chip">${r.type}</span></td><td>${x(r.name)}</td><td>${x(r.ts)}</td>
   <td class="a"><button class="btn" data-a="v">보기</button><button class="btn" data-a="p">PDF</button><button class="btn" data-a="r">출력</button><button class="btn d" data-a="d">삭제</button></td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:#778;padding:30px">제출된 보고서가 없습니다.</td></tr>';
   $('#ca').checked=false;
  };
