@@ -260,13 +260,30 @@ async function pdf(l,name){
  catch(e){alert('PDF 생성에 실패했습니다. [출력]을 누른 뒤 "PDF로 저장"을 사용해 주세요.')}
  h.remove();
 }
+function printHTML(l){
+ // 화면용 숨김 규칙이 섞이지 않도록, 출력은 보고서만 담은 별도 문서(iframe)에서 합니다.
+ const css=document.querySelector('style').textContent.replace(/@media print\{[\s\S]*?\n\}/,'');
+ return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>연간 보고서</title>'
+  +'<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">'
+  +'<style>'+css+'@page{size:A4;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;background:#fff}</style></head><body>'
+  +pages(l)+'</body></html>';
+}
 function prt(l){
- $('#pa').innerHTML=pages(l);
- // 클릭 직후 바로 print()를 호출해야 휴대폰·사파리에서도 막히지 않습니다.
- try{
-  if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>window.print());
-  else window.print();
- }catch(e){alert('이 브라우저에서는 출력이 지원되지 않습니다.\n[PDF] 버튼으로 저장한 뒤 인쇄해 주세요.')}
+ const f=document.createElement('iframe');
+ f.style.cssText='position:fixed;left:0;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none;z-index:-1';
+ f.srcdoc=printHTML(l);
+ f.onload=async()=>{
+  const w=f.contentWindow,d=f.contentDocument;
+  try{
+   await d.fonts.ready;
+   await Promise.all([...d.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  }catch(e){}
+  setTimeout(()=>{
+   try{w.focus();w.print()}catch(e){alert('이 브라우저에서는 출력이 지원되지 않습니다.\n[PDF] 버튼으로 저장한 뒤 인쇄해 주세요.')}
+   setTimeout(()=>f.remove(),2000);
+  },300);
+ };
+ document.body.appendChild(f);
 }
 async function del(l){
  if(!confirm(`선택한 ${l.length}건을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`))return;
