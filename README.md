@@ -168,6 +168,8 @@ async function api(a){
  const r=await fetch(API,{method:'POST',body:JSON.stringify(a)});
  return r.json();
 }
+/* 출력·PDF 전에 글꼴과 로고를 미리 불러 둡니다 */
+try{new Image().src=LOGO;document.fonts.load('700 28px "Noto Serif KR"','권사 집사 보고서');document.fonts.load('400 13px "Noto Sans KR"','가나다')}catch(e){}
 /* ---------- 라우팅 ---------- */
 const q=new URLSearchParams(location.search);
 if(q.has('admin'))admin();else if(K[q.get('t')])form(K[q.get('t')]);else home();
@@ -260,7 +262,11 @@ async function pdf(l,name){
 }
 function prt(l){
  $('#pa').innerHTML=pages(l);
- document.fonts.ready.then(()=>setTimeout(()=>window.print(),350));
+ // 클릭 직후 바로 print()를 호출해야 휴대폰·사파리에서도 막히지 않습니다.
+ try{
+  if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>window.print());
+  else window.print();
+ }catch(e){alert('이 브라우저에서는 출력이 지원되지 않습니다.\n[PDF] 버튼으로 저장한 뒤 인쇄해 주세요.')}
 }
 async function del(l){
  if(!confirm(`선택한 ${l.length}건을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`))return;
