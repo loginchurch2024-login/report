@@ -178,8 +178,23 @@ body{background:var(--bg);color:#211f1a}
 .fm .sgw{position:relative;max-width:340px}
 .fm .sgph{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#b3ab9b;font-size:15.5px;pointer-events:none;text-align:center;padding:0 10px}
 .fm .sgw.has .sgph{display:none}
+
+/* ---------- 팀 사역 보고서 ---------- */
+.tbox{flex:1 1 auto;min-height:0;border:1.5px solid #000;border-top:0;padding:12px 14px;font-size:13px;line-height:1.75;color:#000;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;word-break:keep-all;overflow:hidden;box-sizing:border-box}
+.page .sheet.team{height:1120px;display:flex;flex-direction:column;padding-bottom:104px}
+.page .sheet.team table{flex:none}
+.page .sheet.team .box{flex:none}
+.sheet.team h1.cont{margin-bottom:26px}
+.sheet.team .l{text-align:center;letter-spacing:3px}
+.sheet.team tr.rm{height:44px}
+.sheet.team td.mem{text-align:left;padding:8px 12px;line-height:1.6;white-space:pre-wrap;vertical-align:top;overflow-wrap:break-word}
+.sheet.team tr.lab td{height:36px;text-align:center;letter-spacing:6px;font-weight:500}
+.page .pgno{position:absolute;right:62px;bottom:46px;font-size:12px;color:#444}
+.fm textarea.short{min-height:84px}
+.fm textarea.tall{min-height:320px}
+.fm .cnt{text-align:right;color:#9a9385;font-size:13px;margin:0 4px 6px}
 </style></head><body>
-<header class="top"><b>로그인처치</b><span>연간 보고서 · v10</span></header>
+<header class="top"><b>로그인처치</b><span>연간 보고서 · v11</span></header>
 <div id="app"></div><div class="msg" id="msg"></div><div id="pa"></div>
 <script>
 /* ★ 구글 Apps Script 웹 앱 URL을 여기에 붙여넣으세요 */
@@ -188,7 +203,7 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAC0CAIAAABDvnVcAA
 const $=s=>document.querySelector(s);
 const x=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SPIR=['가족기도회 유무','성 경 통 독 회 수','새벽기도회 참석수','주일낮예배 참석수','주일밤(오후)예배참석수','수요 기도회 참석수','사경회/부흥회 참석수'];
-const K={kwon:'권사',jip:'집사',jang:'장로'};
+const K={kwon:'권사',jip:'집사',jang:'장로',team:'팀'};
 const T={
  권사:{h:'권사 보고서',s:'(당회, 구역회)',to:'회장 귀하',role:'권 사',cls:'kwon',tithe:'십일조이행여부 (O,X)',svc:['기도회 인도한 수','병자 위문(방문) 한 수','낙심자 권면한 수','개인 전도한 수']},
  집사:{h:'집사 보고서',s:'(당회)',to:'당회장 귀하',role:'집 사',cls:'jip',tithe:'십 일 조 이 행 여 부',svc:['당회 부서 및 기관','회 의 참 석 수','봉 사 활 동 일 수','주 요 활 동 일 수']}
@@ -219,7 +234,7 @@ ${sv}
 <div class="box"><div class="f1">위와 같이 보고합니다.</div><div class="f2 dt">${dt}</div><div class="f3">로그인 교회</div><div class="f4">${who}</div></div>
 <img class="logo" src="${LOGO}" alt="Login Church"></div>`;
 }
-const pages=l=>l.map(d=>`<div class="page">${R(d,false)}</div>`).join('');
+const pages=l=>l.flatMap(d=>d.type==='팀'?teamPages(d):[R(d,false)]).map(h=>`<div class="page">${h}</div>`).join('');
 function msg(s){const m=$('#msg');m.textContent=s;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',2600)}
 async function api(a){
  const r=await fetch(API,{method:'POST',body:JSON.stringify(a)});
@@ -230,6 +245,95 @@ const FL={
  집사:['가족기도회 유무','성경 통독 횟수','새벽기도회 참석 횟수','주일 낮 예배 참석 횟수','주일 밤(오후) 예배 참석 횟수','수요 기도회 참석 횟수','사경회/부흥회 참석 횟수','십일조 이행 여부','당회 부서 및 기관','회의 참석 수','봉사 활동 일수','주요 활동 일수']
 };
 FL.장로=FL.집사.slice(0,8).concat(['설교한 수','교회학교 인도한 수','성례(세례·성찬·장례) 도운 수','개인 전도한 수']);
+/* ---------- 팀 사역 보고서 ---------- */
+function teamHTML(d,o){
+ const dt=`${x(d.dy)} 년 &nbsp;&nbsp;${x(d.dm)} 월 &nbsp;&nbsp;${x(d.dd)} 일`;
+ const top=o.first?`<h1><span>팀 사역 보고서</span></h1>`:`<h1 class="cont"><span>팀 사역 보고서<small>(계속)</small></span></h1>`;
+ const rows=o.first
+  ?`<tr><td colspan="2" class="dg"><div class="dgt"><span>구분</span><span>년도</span></div></td><td class="c">${x(d.y)} 년도 (연간)</td></tr>
+ <tr class="r2"><td colspan="2" class="l">팀 이름</td><td class="c">${x(d.name)}</td></tr>
+ <tr class="r2"><td rowspan="2" class="g">조<br><br>직</td><td class="l">팀 장</td><td class="c">${x(d.leader)}</td></tr>
+ <tr class="rm"><td class="l">팀 원</td><td class="mem">${x(d.members)}</td></tr>`
+  :`<tr class="r2"><td colspan="2" class="l">팀 이름</td><td class="c">${x(d.name)}</td></tr>`;
+ const foot=o.foot?`<div class="box"><div class="f1">위와 같이 보고합니다.</div><div class="f2 dt">${dt}</div><div class="f3">로그인 교회</div><div class="f4"><span>팀 장</span><span style="min-width:110px;text-align:center">${x(d.leader)}</span></div></div>`:'';
+ const pg=o.n>1?`<div class="pgno">${o.i+1} / ${o.n}</div>`:'';
+ return `<div class="sheet team jip">${top}<table><colgroup><col style="width:14%"><col style="width:31%"><col></colgroup>${rows}
+ <tr class="lab"><td colspan="3">사 역 보 고${o.first?'':' (계속)'}</td></tr></table><div class="tbox">${x(o.text)}</div>${foot}${pg}<img class="logo" src="${LOGO}" alt="Login Church"></div>`;
+}
+// 실제 쪽 모양을 한 번 그려 보고, 쪽마다 글이 들어갈 높이를 잽니다.
+function teamCaps(d){
+ const host=document.createElement('div');host.className='off';
+ const mk=(first,foot)=>`<div class="page">${teamHTML(d,{first,i:0,n:2,text:'',foot})}</div>`;
+ host.innerHTML=mk(true,false)+mk(false,false)+mk(false,true);
+ document.body.appendChild(host);
+ const b=host.querySelectorAll('.tbox');
+ const c1=b[0].clientHeight,cn=b[1].clientHeight,cf=b[2].clientHeight,w=b[0].clientWidth;
+ host.remove();
+ return{c1:c1-24-8,cn:cn-24-8,fh:cn-cf,w:w-28};
+}
+function teamSplit(text,caps){
+ const m=document.createElement('div');m.className='tbox';
+ m.style.cssText='position:absolute;left:-10000px;top:0;flex:none;width:'+caps.w+'px;height:auto;min-height:0;padding:0;border:0;overflow:visible';
+ document.body.appendChild(m);
+ const fits=(s,h)=>{m.textContent=s;return m.scrollHeight<=h};
+ const take=(s,h)=>{
+  if(fits(s,h))return s.length;
+  let lo=0,hi=s.length;
+  while(lo<hi){const mid=(lo+hi+1)>>1;if(fits(s.slice(0,mid),h))lo=mid;else hi=mid-1}
+  const b=Math.max(s.lastIndexOf('\n',lo-1),s.lastIndexOf(' ',lo-1));
+  return(b>lo-60&&b>0)?b+1:lo;
+ };
+ const out=[];let rest=text,first=true;
+ while(true){
+  const cap=first?caps.c1:caps.cn;
+  if(fits(rest,cap-caps.fh)){out.push(rest);break}
+  let n=take(rest,cap);
+  if(n>=rest.length)n=take(rest,cap-caps.fh);
+  if(n<=0)n=1;
+  out.push(rest.slice(0,n));rest=rest.slice(n);first=false;
+ }
+ m.remove();
+ return out;
+}
+function teamPages(d){
+ const text=String(d.memo||'').replace(/\r/g,'').replace(/\s+$/,'');
+ const parts=teamSplit(text,teamCaps(d));
+ return parts.map((s,i)=>teamHTML(d,{first:!i,i,n:parts.length,text:s,foot:i===parts.length-1}));
+}
+function collectTeam(){
+ const n=new Date();
+ return{type:'팀',y:$('#yr').value.trim(),name:$('#tn').value.trim(),leader:$('#tl').value.trim(),members:$('#tmb').value.trim(),
+  memo:$('#tr').value.replace(/\r/g,'').trim(),dy:String(n.getFullYear()),dm:String(n.getMonth()+1),dd:String(n.getDate()),v:[],etc:'',sig:''};
+}
+function formTeam(){
+ const app=$('#app');app.className='fm';const n=new Date();
+ app.innerHTML=`<div class="hero"><span class="eyebrow">로그인 교회 · 연간 보고서</span>
+ <h1>팀 사역 보고서</h1><div class="to">팀별로 한 번만 작성해 주세요</div>
+ <div class="yr"><input id="yr" value="${n.getFullYear()}" inputmode="numeric" autocomplete="off">년도 (연간)</div>
+ <p class="tip">사역보고는 길게 적으셔도 괜찮아요. 길면 출력할 때 여러 장으로 이어져 나옵니다.<br>마지막에 [양식 미리보기]로 제출될 모습을 확인할 수 있어요.</p></div>
+ <section class="card"><h3><i>1</i>팀 이름</h3><div class="fld"><input id="tn" placeholder="예) 온라인환대팀" autocomplete="off"></div></section>
+ <section class="card"><h3><i>2</i>조직</h3>
+  <div class="fld"><b>팀장</b><input id="tl" placeholder="팀장 성함" autocomplete="off"></div>
+  <div class="fld"><b>팀원</b><textarea id="tmb" class="short" placeholder="팀원 성함을 쉼표(,)나 줄바꿈으로 구분해 적어 주세요."></textarea></div></section>
+ <section class="card"><h3><i>3</i>사역 보고</h3><textarea id="tr" class="tall" placeholder="올해 팀 사역 내용을 자유롭게 적어 주세요."></textarea><div class="cnt" id="cnt">0자</div></section>
+ <div class="actions"><button type="button" class="ghost" id="pv">양식 미리보기</button><button type="button" class="big" id="sb">제출하기</button></div>`;
+ const tr=$('#tr');
+ tr.oninput=()=>{tr.style.height='auto';tr.style.height=Math.max(tr.scrollHeight+4,320)+'px';$('#cnt').textContent=tr.value.length.toLocaleString()+'자'};
+ $('#pv').onclick=()=>showDraft(collectTeam());
+ $('#sb').onclick=async()=>{
+  const d=collectTeam();
+  if(!d.name){msg('팀 이름을 입력해 주세요.');$('#tn').scrollIntoView({block:'center'});$('#tn').focus();return}
+  if(JSON.stringify(d).length>44000){alert('내용이 너무 깁니다.\n사역보고를 조금 줄여 주세요. (약 3만 자 이내)');return}
+  if(!d.memo&&!confirm('사역 보고 내용이 비어 있습니다.\n그대로 제출할까요?'))return;
+  if(!confirm('제출하시겠습니까?'))return;
+  const b=$('#sb');b.disabled=true;b.textContent='제출 중...';
+  try{const r=await api({act:'submit',d});if(!r.ok)throw r.err;
+   app.className='';
+   app.innerHTML=`<div class="done"><div class="ck">✓</div><h2>제출되었습니다</h2><p>${x(d.name)}의 사역 보고서를 잘 받았습니다.<br>감사합니다.</p><button type="button" id="vw">제출한 양식 보기</button></div>`;
+   window.scrollTo(0,0);$('#vw').onclick=()=>showDraft(d);
+  }catch(er){b.disabled=false;b.textContent='제출하기';alert('제출에 실패했습니다. 잠시 후 다시 시도해 주세요.\n'+(typeof er==='string'?er:''))}
+ };
+}
 /* 출력·PDF 전에 글꼴과 로고를 미리 불러 둡니다 */
 try{new Image().src=LOGO;document.fonts.load('700 28px "Noto Serif KR"','권사 집사 보고서');document.fonts.load('400 13px "Noto Sans KR"','가나다')}catch(e){}
 /* ---------- 라우팅 ---------- */
@@ -240,7 +344,8 @@ function home(){
  $('#app').innerHTML=`<div class="home"><h2>로그인 교회 연간 보고서</h2><p>직분을 선택해 주세요.</p>
  <a class="pick" href="?t=kwon"><b>권사 보고서</b><span>당회 · 구역회 · 작성하기</span></a>
  <a class="pick" href="?t=jip"><b>집사 보고서</b><span>당회 · 작성하기</span></a>
- <a class="pick" href="?t=jang"><b>장로 보고서</b><span>당회 · 구역회 · 지방회 · 작성하기</span></a></div>`;
+ <a class="pick" href="?t=jang"><b>장로 보고서</b><span>당회 · 구역회 · 지방회 · 작성하기</span></a>
+ <a class="pick" href="?t=team"><b>팀 사역 보고서</b><span>팀 이름 · 조직 · 사역 보고 · 작성하기</span></a></div>`;
 }
 /* ---------- 작성 ---------- */
 function pad(){
@@ -286,6 +391,7 @@ function showDraft(d){
  $('#pvc').onclick=()=>m.remove();
 }
 function form(type){
+ if(type==='팀')return formTeam();
  const app=$('#app');app.className='fm';
  app.innerHTML=formHTML(type);
  const sig=pad();
@@ -325,7 +431,7 @@ function list(){
  $('#app').className='';
  $('#app').innerHTML=`<div class="adm"><h2>연간 보고서 관리</h2>
  <div class="bar"><select id="fy"><option value="">전체 연도</option>${ys.map(y=>`<option>${x(y)}</option>`).join('')}</select>
- <select id="ft"><option value="">전체 직분</option><option>권사</option><option>집사</option><option>장로</option></select>
+ <select id="ft"><option value="">전체 직분</option><option>권사</option><option>집사</option><option>장로</option><option>팀</option></select>
  <input id="fq" placeholder="이름 검색"><button class="btn" id="rf">새로고침</button><span id="cnt" style="margin-left:auto"></span></div>
  <div class="bar"><button class="btn p" id="bp">선택 PDF 다운로드</button><button class="btn p" id="bpr">선택 출력</button><button class="btn d" id="bd">선택 삭제</button></div>
  <div class="tb-w"><table class="tb"><thead><tr><th><input type="checkbox" id="ca"></th><th>연도</th><th>직분</th><th>이름</th><th>제출일시</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
@@ -369,8 +475,8 @@ async function snap(l,prog){
  const h=document.createElement('div');wrap.appendChild(h);document.body.appendChild(wrap);
  const out=[];
  try{
-  h.innerHTML=pages(l);
   await document.fonts.ready;
+  h.innerHTML=pages(l);
   await Promise.all([...h.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>0):0));
   fixDiag(h);
   const els=h.querySelectorAll('.page');
