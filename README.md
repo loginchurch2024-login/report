@@ -212,7 +212,7 @@ body{background:var(--bg);color:#211f1a}
 .npw{max-width:760px;margin:8px auto}
 .npw textarea{width:100%;height:72vh;border:0;border-radius:16px;background:#fffdf8;color:#211f1a;padding:18px;font:15px/1.75 'Noto Sans KR',sans-serif;outline:0;resize:none;box-sizing:border-box;white-space:pre-wrap}
 </style></head><body>
-<header class="top"><b>로그인처치</b><span>연간 보고서 · v13</span></header>
+<header class="top"><b>로그인처치</b><span>연간 보고서 · v14</span></header>
 <div id="app"></div><div class="msg" id="msg"></div><div id="pa"></div>
 <script>
 /* ★ 구글 Apps Script 웹 앱 URL을 여기에 붙여넣으세요 */
@@ -330,17 +330,16 @@ function formTeam(){
  app.innerHTML=`<div class="hero"><span class="eyebrow">로그인 교회 · 연간 보고서</span>
  <h1>팀 사역 보고서</h1><div class="to">팀별로 한 번만 작성해 주세요</div>
  <div class="yr"><input id="yr" value="${n.getFullYear()}" inputmode="numeric" autocomplete="off">년도 (연간)</div>
- <p class="tip">사역보고는 길게 적으셔도 괜찮아요. 길면 출력할 때 여러 장으로 이어져 나옵니다.<br>마지막에 [양식 미리보기]로 제출될 모습을 확인할 수 있어요.</p></div>
+ <p class="tip">사역보고는 길게 적으셔도 괜찮아요. 길면 출력할 때 여러 장으로 이어져 나옵니다.</p></div>
  <section class="card"><h3><i>1</i>팀 이름</h3><div class="fld"><input id="tn" placeholder="예) 온라인환대팀" autocomplete="off"></div></section>
  <section class="card"><h3><i>2</i>조직</h3>
   <div class="fld"><b>팀장</b><input id="tl" placeholder="팀장 성함" autocomplete="off"></div>
   <div class="fld"><b>팀원</b><textarea id="tmb" class="short" placeholder="팀원 성함을 쉼표(,)나 줄바꿈으로 구분해 적어 주세요."></textarea></div></section>
  <section class="card"><h3><i>3</i>사역 보고</h3><textarea id="tr" class="tall" placeholder="올해 팀 사역 내용을 자유롭게 적어 주세요."></textarea><div class="cnt" id="cnt">0자</div></section>
- <div class="actions"><button type="button" class="ghost" id="pv">양식 미리보기</button><button type="button" class="big" id="sb">제출하기</button></div>`;
+ <div class="actions"><button type="button" class="big" id="sb">제출하기</button></div>`;
  const tr=$('#tr');
  tr.oninput=()=>{tr.style.height='auto';tr.style.height=Math.max(tr.scrollHeight+4,320)+'px';$('#cnt').textContent=tr.value.length.toLocaleString()+'자'};
- $('#pv').onclick=()=>showDraft(collectTeam());
- $('#sb').onclick=async()=>{
+  $('#sb').onclick=async()=>{
   const d=collectTeam();
   if(!d.name){msg('팀 이름을 입력해 주세요.');$('#tn').scrollIntoView({block:'center'});$('#tn').focus();return}
   if(JSON.stringify(d).length>44000){alert('내용이 너무 깁니다.\n사역보고를 조금 줄여 주세요. (약 3만 자 이내)');return}
