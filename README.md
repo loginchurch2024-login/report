@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- version: v15 -->
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="theme-color" content="#2a2926">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -212,7 +213,7 @@ body{background:var(--bg);color:#211f1a}
 .npw{max-width:760px;margin:8px auto}
 .npw textarea{width:100%;height:72vh;border:0;border-radius:16px;background:#fffdf8;color:#211f1a;padding:18px;font:15px/1.75 'Noto Sans KR',sans-serif;outline:0;resize:none;box-sizing:border-box;white-space:pre-wrap}
 </style></head><body>
-<header class="top"><b>로그인처치</b><span>연간 보고서 · v14</span></header>
+<header class="top"><b>로그인처치</b><span>연간 보고서</span></header>
 <div id="app"></div><div class="msg" id="msg"></div><div id="pa"></div>
 <script>
 /* ★ 구글 Apps Script 웹 앱 URL을 여기에 붙여넣으세요 */
