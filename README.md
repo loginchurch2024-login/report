@@ -174,8 +174,9 @@ body{background:var(--bg);color:#211f1a}
 .home h2{margin:0 0 4px}.home p{color:#7a756a;margin:0 0 10px}
 .fm .yr{white-space:nowrap}
 .fm .yr input:not([type=hidden]){width:68px;border:0;background:transparent;box-shadow:none;border-radius:0;padding:4px 0;text-align:center}
+.sheet.jang .l{text-align:center;letter-spacing:1px}
 </style></head><body>
-<header class="top"><b>로그인처치</b><span>연간 보고서 · v8</span></header>
+<header class="top"><b>로그인처치</b><span>연간 보고서 · v9</span></header>
 <div id="app"></div><div class="msg" id="msg"></div><div id="pa"></div>
 <script>
 /* ★ 구글 Apps Script 웹 앱 URL을 여기에 붙여넣으세요 */
@@ -184,11 +185,12 @@ const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAC0CAIAAABDvnVcAA
 const $=s=>document.querySelector(s);
 const x=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SPIR=['가족기도회 유무','성 경 통 독 회 수','새벽기도회 참석수','주일낮예배 참석수','주일밤(오후)예배참석수','수요 기도회 참석수','사경회/부흥회 참석수'];
-const K={kwon:'권사',jip:'집사'};
+const K={kwon:'권사',jip:'집사',jang:'장로'};
 const T={
  권사:{h:'권사 보고서',s:'(당회, 구역회)',to:'회장 귀하',role:'권 사',cls:'kwon',tithe:'십일조이행여부 (O,X)',svc:['기도회 인도한 수','병자 위문(방문) 한 수','낙심자 권면한 수','개인 전도한 수']},
  집사:{h:'집사 보고서',s:'(당회)',to:'당회장 귀하',role:'집 사',cls:'jip',tithe:'십 일 조 이 행 여 부',svc:['당회 부서 및 기관','회 의 참 석 수','봉 사 활 동 일 수','주 요 활 동 일 수']}
 };
+T.장로={h:'장로 보고서',s:'(당회, 구역회, 지방회)',to:'회장 귀하',role:'장 로',cls:'jang',tithe:'십 일 조 이 행 여 부',svc:['설 교 한 수','교 회 학 교 인 도 한 수','성례(세례,성찬,장례) 도운 수','개 인 전 도 한 수']};
 const TXT=i=>i===8; // 집사 '당회 부서 및 기관'만 글자 입력
 function R(d,e){
  const t=T[d.type],v=d.v||[],n=new Date();
@@ -224,6 +226,7 @@ const FL={
  권사:['가족기도회 유무','성경 통독 횟수','새벽기도회 참석 횟수','주일 낮 예배 참석 횟수','주일 밤(오후) 예배 참석 횟수','수요 기도회 참석 횟수','사경회/부흥회 참석 횟수','십일조 이행 여부','기도회 인도한 수','병자 위문(방문)한 수','낙심자 권면한 수','개인 전도한 수'],
  집사:['가족기도회 유무','성경 통독 횟수','새벽기도회 참석 횟수','주일 낮 예배 참석 횟수','주일 밤(오후) 예배 참석 횟수','수요 기도회 참석 횟수','사경회/부흥회 참석 횟수','십일조 이행 여부','당회 부서 및 기관','회의 참석 수','봉사 활동 일수','주요 활동 일수']
 };
+FL.장로=FL.집사.slice(0,8).concat(['설교한 수','교회학교 인도한 수','성례(세례·성찬·장례) 도운 수','개인 전도한 수']);
 /* 출력·PDF 전에 글꼴과 로고를 미리 불러 둡니다 */
 try{new Image().src=LOGO;document.fonts.load('700 28px "Noto Serif KR"','권사 집사 보고서');document.fonts.load('400 13px "Noto Sans KR"','가나다')}catch(e){}
 /* ---------- 라우팅 ---------- */
@@ -233,7 +236,8 @@ function home(){
  $('#app').className='';
  $('#app').innerHTML=`<div class="home"><h2>로그인 교회 연간 보고서</h2><p>직분을 선택해 주세요.</p>
  <a class="pick" href="?t=kwon"><b>권사 보고서</b><span>당회 · 구역회 · 작성하기</span></a>
- <a class="pick" href="?t=jip"><b>집사 보고서</b><span>당회 · 작성하기</span></a></div>`;
+ <a class="pick" href="?t=jip"><b>집사 보고서</b><span>당회 · 작성하기</span></a>
+ <a class="pick" href="?t=jang"><b>장로 보고서</b><span>당회 · 구역회 · 지방회 · 작성하기</span></a></div>`;
 }
 /* ---------- 작성 ---------- */
 function pad(){
@@ -318,7 +322,7 @@ function list(){
  $('#app').className='';
  $('#app').innerHTML=`<div class="adm"><h2>연간 보고서 관리</h2>
  <div class="bar"><select id="fy"><option value="">전체 연도</option>${ys.map(y=>`<option>${x(y)}</option>`).join('')}</select>
- <select id="ft"><option value="">전체 직분</option><option>권사</option><option>집사</option></select>
+ <select id="ft"><option value="">전체 직분</option><option>권사</option><option>집사</option><option>장로</option></select>
  <input id="fq" placeholder="이름 검색"><button class="btn" id="rf">새로고침</button><span id="cnt" style="margin-left:auto"></span></div>
  <div class="bar"><button class="btn p" id="bp">선택 PDF 다운로드</button><button class="btn p" id="bpr">선택 출력</button><button class="btn d" id="bd">선택 삭제</button></div>
  <div class="tb-w"><table class="tb"><thead><tr><th><input type="checkbox" id="ca"></th><th>연도</th><th>직분</th><th>이름</th><th>제출일시</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
