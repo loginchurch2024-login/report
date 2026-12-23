@@ -175,8 +175,11 @@ body{background:var(--bg);color:#211f1a}
 .fm .yr{white-space:nowrap}
 .fm .yr input:not([type=hidden]){width:68px;border:0;background:transparent;box-shadow:none;border-radius:0;padding:4px 0;text-align:center}
 .sheet.jang .l{text-align:center;letter-spacing:1px}
+.fm .sgw{position:relative;max-width:340px}
+.fm .sgph{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#b3ab9b;font-size:15.5px;pointer-events:none;text-align:center;padding:0 10px}
+.fm .sgw.has .sgph{display:none}
 </style></head><body>
-<header class="top"><b>로그인처치</b><span>연간 보고서 · v9</span></header>
+<header class="top"><b>로그인처치</b><span>연간 보고서 · v10</span></header>
 <div id="app"></div><div class="msg" id="msg"></div><div id="pa"></div>
 <script>
 /* ★ 구글 Apps Script 웹 앱 URL을 여기에 붙여넣으세요 */
@@ -244,10 +247,10 @@ function pad(){
  const c=$('#sg'),g=c.getContext('2d');g.lineWidth=3;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#c0392b';
  let dn=0,has=0;
  const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
- c.onpointerdown=e=>{dn=1;has=1;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...p(e));g.lineTo(...p(e));g.stroke();e.preventDefault()};
+ c.onpointerdown=e=>{dn=1;has=1;c.parentNode.classList.add('has');c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...p(e));g.lineTo(...p(e));g.stroke();e.preventDefault()};
  c.onpointermove=e=>{if(dn){g.lineTo(...p(e));g.stroke()}};
  c.onpointerup=c.onpointercancel=()=>dn=0;
- $('#cl').onclick=()=>{g.clearRect(0,0,c.width,c.height);has=0};
+ $('#cl').onclick=()=>{g.clearRect(0,0,c.width,c.height);has=0;c.parentNode.classList.remove('has')};
  return()=>has?c.toDataURL('image/png'):'';
 }
 function formHTML(type){
@@ -266,7 +269,7 @@ function formHTML(type){
  <section class="card"><h3><i>5</i>서명</h3>
   <div class="fld"><b>작성일</b><div class="dates"><input id="dy" value="${n.getFullYear()}" inputmode="numeric">년<input id="dm" value="${n.getMonth()+1}" inputmode="numeric">월<input id="dd" value="${n.getDate()}" inputmode="numeric">일</div></div>
   <div class="fld"><b>${type} 성함</b><input id="nm" placeholder="성함을 입력해 주세요" autocomplete="name"></div>
-  <div class="fld"><b>서명 (인)</b><canvas id="sg" width="480" height="180"></canvas><button type="button" class="clr" id="cl">다시 쓰기</button></div>
+  <div class="fld"><b>서명 (인)</b><div class="sgw"><canvas id="sg" width="480" height="180"></canvas><span class="sgph">사인을 입력해 주세요</span></div><button type="button" class="clr" id="cl">다시 쓰기</button></div>
  </section>
  <div class="actions"><button type="button" class="ghost" id="pv">양식 미리보기</button><button type="button" class="big" id="sb">제출하기</button></div>`;
 }
